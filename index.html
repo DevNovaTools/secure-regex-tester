@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Local RegEx Tester - 100% Client-Side</title>
+    <meta name="description" content="Free online Regular Expression tester. Safely test RegEx patterns against production logs and PII completely locally inside your browser.">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #121212; color: #e0e0e0; display: flex; justify-content: center; margin: 0; padding: 40px 20px; line-height: 1.6; }
+        .main-wrapper { width: 100%; max-width: 800px; }
+        .container { background: #1e1e1e; padding: 40px; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.8); margin-bottom: 40px; }
+        h1 { margin-top: 0; color: #ffffff; text-align: center; }
+        p { text-align: center; color: #b3b3b3; }
+        
+        .input-group { margin: 24px 0; }
+        label { display: block; margin-bottom: 8px; color: #fff; font-weight: 500; font-size: 14px; }
+        
+        .regex-input-wrapper { display: flex; align-items: center; background: #2d2d2d; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+        .regex-input-wrapper:focus-within { border-color: #4CAF50; }
+        .slash { padding: 14px; font-family: monospace; font-size: 18px; color: #888; background: #222; }
+        input[type="text"] { flex-grow: 1; padding: 14px 8px; font-family: monospace; font-size: 18px; border: none; background: transparent; color: #4CAF50; box-sizing: border-box; }
+        input[type="text"]:focus { outline: none; }
+        #regexFlags { max-width: 80px; text-align: center; border-left: 1px solid #333; color: #e0e0e0; }
+        
+        textarea { width: 100%; height: 140px; padding: 14px; font-family: monospace; border: 1px solid #333; border-radius: 8px; background: #2d2d2d; color: #e0e0e0; box-sizing: border-box; resize: vertical; }
+        textarea:focus { outline: none; border-color: #4CAF50; }
+        
+        .output-section { background: #000; padding: 25px; border-radius: 8px; border: 1px solid #333; }
+        .output-section h3 { margin-top: 0; color: #fff; font-size: 16px; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 16px; }
+        
+        .highlight-box { white-space: pre-wrap; word-wrap: break-word; font-family: monospace; font-size: 14px; color: #aaa; min-height: 40px; line-height: 1.6; }
+        .highlight { background-color: rgba(76, 175, 80, 0.2); color: #4CAF50; font-weight: bold; border-radius: 3px; padding: 2px 0; border-bottom: 2px solid #4CAF50; }
+        
+        .error-text { color: #f44336; font-size: 13px; margin-top: 6px; min-height: 20px; }
+
+        /* Monetization Layer Styling */
+        .monetization-banner { background: linear-gradient(135deg, #1e1e1e 0%, #151515 100%); border: 1px solid #333; border-left: 4px solid #4CAF50; padding: 24px; border-radius: 8px; margin-bottom: 40px; position: relative; overflow: hidden; }
+        .banner-badge { position: absolute; top: 12px; right: 12px; background: rgba(76, 175, 80, 0.1); color: #4CAF50; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(76, 175, 80, 0.2); }
+        .monetization-banner h3 { margin-top: 0; color: #ffffff; font-size: 18px; margin-bottom: 8px; max-width: 85%; text-align: left; }
+        .monetization-banner p { text-align: left; color: #b3b3b3; font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
+        .cta-button { display: inline-block; background: #4CAF50; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 14px; transition: background 0.2s, transform 0.1s; }
+        .cta-button:hover { background: #45a049; transform: translateY(-1px); }
+        
+        /* SEO Content Styling */
+        .seo-content { background: #1a1a1a; padding: 30px; border-radius: 8px; border: 1px solid #2d2d2d; }
+        .seo-content h2, .seo-content h3 { color: #ffffff; margin-top: 24px; margin-bottom: 12px; }
+        .seo-content p { color: #b3b3b3; text-align: left; }
+    </style>
+</head>
+<body>
+    <main class="main-wrapper">
+        <div class="container">
+            <h1>Secure Local RegEx Tester</h1>
+            <p>Write and test Regular Expressions against sensitive text payloads inside your browser.</p>
+            
+            <div class="input-group">
+                <label>Regular Expression Pattern</label>
+                <div class="regex-input-wrapper">
+                    <span class="slash">/</span>
+                    <input type="text" id="regexInput" value="\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b" placeholder="pattern">
+                    <span class="slash">/</span>
+                    <input type="text" id="regexFlags" value="g" placeholder="flags">
+                </div>
+                <div id="regexError" class="error-text"></div>
+            </div>
+
+            <div class="input-group">
+                <label>Target Text String</label>
+                <textarea id="targetText" placeholder="Paste your logs, code, or text here...">Server access granted to sysadmin@internal.corp at 04:30 UTC.
+WARNING: Unauthorized login attempt from ghost_user@unknown.net.
+Routine backup completed for db-admin@production.com successfully.</textarea>
+            </div>
+
+            <div class="output-section">
+                <h3>Match Results (<span id="matchCount">0</span>)</h3>
+                <div id="highlightedOutput" class="highlight-box"></div>
+            </div>
+        </div>
+
+        <!-- Automated Revenue Banner Layer -->
+        <div class="monetization-banner">
+            <div class="banner-badge">Enterprise & Offline</div>
+            <h3>Need to work in an air-gapped or restricted network?</h3>
+            <p>Get the standalone desktop companion app. Run our secure decoding, formatting, and validation suite completely offline with no internet connection required.</p>
+            <a href="https://devnovatools.gumroad.com/l/offline-suite" class="cta-button" target="_blank" rel="noopener noreferrer">Get Desktop Companion ($9)</a>
+        </div>
+
+        <article class="seo-content">
+            <h2>Why you need a Zero-Tracking RegEx Tester</h2>
+            <p>To accurately test a regular expression, you have to run it against real data. Often, this means grabbing a chunk of production server logs, a `.env` file, or a database query containing Personally Identifiable Information (PII) like emails or IP addresses.</p>
+            <h3>Absolute Data Privacy</h3>
+            <p>Pasting this raw data into popular online RegEx tools can inadvertently expose user data to third-party server logs, violating strict compliance standards like GDPR or SOC2. This utility leverages your browser's native JavaScript execution engine to parse, match, and highlight strings <strong>100% locally</strong>. Your target text and patterns never leave your machine.</p>
+        </article>
+    </main>
+
+    <script>
+        const regexInput = document.getElementById('regexInput');
+        const regexFlags = document.getElementById('regexFlags');
+        const targetText = document.getElementById('targetText');
+        const highlightedOutput = document.getElementById('highlightedOutput');
+        const regexError = document.getElementById('regexError');
+        const matchCountEl = document.getElementById('matchCount');
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                 .replace(/&/g, "&amp;")
+                 .replace(/</g, "&lt;")
+                 .replace(/>/g, "&gt;")
+                 .replace(/"/g, "&quot;")
+                 .replace(/'/g, "&#039;");
+        }
+
+        function evaluateRegex() {
+            const pattern = regexInput.value;
+            const flags = regexFlags.value;
+            const text = targetText.value;
+
+            if (!pattern) {
+                highlightedOutput.innerHTML = escapeHtml(text);
+                regexError.textContent = "";
+                matchCountEl.textContent = "0";
+                return;
+            }
+
+            let regex;
+            try {
+                regex = new RegExp(pattern, flags);
+                regexError.textContent = "";
+            } catch (e) {
+                regexError.textContent = "Invalid Regular Expression: " + e.message;
+                highlightedOutput.innerHTML = escapeHtml(text);
+                matchCountEl.textContent = "0";
+                return;
+            }
+
+            if (!regex.global) {
+                const match = regex.exec(text);
+                if (match) {
+                    matchCountEl.textContent = "1";
+                    const before = escapeHtml(text.substring(0, match.index));
+                    const matchText = escapeHtml(match[0]);
+                    const after = escapeHtml(text.substring(match.index + match[0].length));
+                    highlightedOutput.innerHTML = `${before}<span class="highlight">${matchText}</span>${after}`;
+                } else {
+                    matchCountEl.textContent = "0";
+                    highlightedOutput.innerHTML = escapeHtml(text);
+                }
+                return;
+            }
+
+            let match;
+            let lastIndex = 0;
+            let resultHTML = "";
+            let matchCount = 0;
+            let emptyMatchWarn = false;
+
+            while ((match = regex.exec(text)) !== null) {
+                if (match[0].length === 0) {
+                    regex.lastIndex++;
+                    emptyMatchWarn = true;
+                    continue;
+                }
+                matchCount++;
+                resultHTML += escapeHtml(text.substring(lastIndex, match.index));
+                resultHTML += `<span class="highlight">${escapeHtml(match[0])}</span>`;
+                lastIndex = match.index + match[0].length;
+            }
+            
+            resultHTML += escapeHtml(text.substring(lastIndex));
+            matchCountEl.textContent = matchCount.toString();
+            highlightedOutput.innerHTML = resultHTML;
+
+            if (emptyMatchWarn && matchCount === 0) {
+                regexError.textContent = "Warning: Pattern matches empty strings.";
+            }
+        }
+
+        // Attach event listeners to trigger evaluation on typing
+        regexInput.addEventListener('input', evaluateRegex);
+        regexFlags.addEventListener('input', evaluateRegex);
+        targetText.addEventListener('input', evaluateRegex);
+
+        // Run once on load to highlight the default placeholder text
+        evaluateRegex();
+    </script>
+    <script data-goatcounter="https://devnovatools-regex.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
